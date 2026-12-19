@@ -14,7 +14,7 @@
 const { randomBytes } = require('node:crypto');
 const { sendEmail } = require('../_lib/email');
 
-const EFC_SESSION_TYPE_LABELS = { one_on_one: '1-on-1 Coaching', private_group: 'Private Training Group', group_fitness: 'Group Fitness' };
+const EFC_SESSION_TYPE_LABELS = { one_on_one: '1-on-1 Coaching', private_group: 'Private Training Group', group_fitness: 'Community Workout' };
 
 // group-join is the one route here a stranger can call with no admin/member
 // session at all (that's the point, guests join via link), so it's the one

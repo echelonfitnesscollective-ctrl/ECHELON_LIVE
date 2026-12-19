@@ -1,4 +1,4 @@
-const EFC_BOOKING_TYPE_LABELS = { one_on_one: '1-on-1', private_group: 'Private Training Group', group_fitness: 'Group Fitness' };
+const EFC_BOOKING_TYPE_LABELS = { one_on_one: '1-on-1', private_group: 'Private Training Group', group_fitness: 'Community Workout' };
 const EFC_BOOKING_HORIZON_DAYS = 60;
 
 function efcBookingTypeLabel(type) {

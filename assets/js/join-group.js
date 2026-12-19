@@ -1,4 +1,4 @@
-const EFC_JOIN_TYPE_LABELS = { one_on_one: '1-on-1', private_group: 'Private Training Group', group_fitness: 'Group Fitness' };
+const EFC_JOIN_TYPE_LABELS = { one_on_one: '1-on-1', private_group: 'Private Training Group', group_fitness: 'Community Workout' };
 
 document.addEventListener('DOMContentLoaded', async () => {
     const copy = document.getElementById('join-copy');
