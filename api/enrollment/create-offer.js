@@ -52,7 +52,7 @@ const PRICED_OPTIONS = {
   private_12wk_3x_monthly: { amount: 899, mode: 'subscription', installments: 3, label: 'Echelon Private · 12-Week In-Home Transformation · 3x/week · 3 payments of $899' },
   private_founding_2x_full: { amount: 1597, mode: 'payment', label: 'Echelon Private · Founding Client · 12 weeks · 2x/week · $1,597' },
   private_continue_2x_monthly: { amount: 640, mode: 'subscription', label: 'Echelon Private · Ongoing · 2x/week · $640/month' },
-  crew_monthly: { amount: 199, perPerson: true, minPeople: 3, maxPeople: 12, mode: 'subscription', label: 'Echelon Crew · Private Group · 2x/week' },
+  crew_monthly: { amount: 199, smallGroupAmount: 249, smallGroupMax: 3, perPerson: true, minPeople: 3, maxPeople: 12, mode: 'subscription', label: 'Echelon Crew · Private Group · 2x/week' },
   team_experience: { amount: 249, basePeople: 10, addonAmount: 20, minPeople: 3, maxPeople: 40, mode: 'payment', label: 'Echelon Team Experience · one-time group session' }
 };
 
@@ -61,7 +61,10 @@ function pricedLineItems(key, option, groupSize) {
   const recurring = option.mode === 'subscription' ? { interval: 'month' } : undefined;
   const item = (amount, quantity, name) => ({ price_data: { currency: 'usd', unit_amount: Math.round(amount * 100), product_data: { name: name || product.name }, ...(recurring ? { recurring } : {}) }, quantity });
   if (option.perPerson) {
-    return { items: [item(option.amount, groupSize)], total: option.amount * groupSize, label: `${option.label} · ${groupSize} people · $${option.amount}/person/month ($${(option.amount * groupSize).toLocaleString('en-US')}/month)` };
+    // Size-based: a 3-person Crew pays more each so a small group still
+    // covers the session; 4+ people get the standard rate.
+    const each = option.smallGroupMax && groupSize <= option.smallGroupMax ? option.smallGroupAmount : option.amount;
+    return { items: [item(each, groupSize)], total: each * groupSize, label: `${option.label} · ${groupSize} people · $${each}/person/month ($${(each * groupSize).toLocaleString('en-US')}/month)` };
   }
   if (option.basePeople) {
     const extra = Math.max(0, groupSize - option.basePeople);
