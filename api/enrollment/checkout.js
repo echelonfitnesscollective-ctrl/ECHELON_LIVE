@@ -51,9 +51,21 @@ module.exports = async function enrollmentCheckout(request, response) {
   const params = new URLSearchParams();
   params.set('mode', mode);
   items.forEach((item, index) => {
-    params.set(`line_items[${index}][price]`, item.price);
+    if (item.price_data) {
+      // Priced-in-code offers (create-offer.js PRICED_OPTIONS): Stripe
+      // creates the price inline, so no dashboard Price has to exist.
+      const pd = item.price_data;
+      params.set(`line_items[${index}][price_data][currency]`, pd.currency || 'usd');
+      params.set(`line_items[${index}][price_data][unit_amount]`, String(pd.unit_amount));
+      params.set(`line_items[${index}][price_data][product_data][name]`, pd.product_data?.name || 'Echelon Coaching');
+      if (pd.recurring?.interval) params.set(`line_items[${index}][price_data][recurring][interval]`, pd.recurring.interval);
+    } else {
+      params.set(`line_items[${index}][price]`, item.price);
+    }
     params.set(`line_items[${index}][quantity]`, String(item.quantity || 1));
   });
+  const optionMeta = offer.allowed_payment_options?.[0] || {};
+  if (mode === 'subscription' && optionMeta.installments) params.set('subscription_data[metadata][installments]', String(optionMeta.installments));
   params.set('success_url', `${siteUrl()}/pages/checkout-success.html?enrollment=1`); params.set('cancel_url', `${siteUrl()}/pages/enrollment-checkout.html?token=${token}`);
   params.set('client_reference_id', offer.id); params.set('metadata[offer_id]', offer.id); params.set('metadata[project_id]', offer.project_id);
   if (applicant.email) params.set('customer_email', applicant.email);

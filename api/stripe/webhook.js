@@ -34,6 +34,28 @@ async function completeLaunchTask(projectId, title) {
   await serviceRequest(`/rest/v1/onboarding_tasks?project_id=eq.${encodeURIComponent(projectId)}&title=eq.${encodeURIComponent(title)}&status=neq.completed`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'completed', completed_at: new Date().toISOString() }) });
 }
 
+// "3 monthly payments" offers check out as a subscription tagged
+// installments=N. Stripe Checkout can't end a subscription on its own,
+// so on payment set cancel_at a little past the Nth invoice: payments
+// land around day 0, 30 and 60, and the subscription ends ~day 75,
+// before a 4th charge.
+async function endInstallmentsAfterLastPayment(session) {
+  if (!session || session.mode !== 'subscription' || !session.subscription || !process.env.STRIPE_SECRET_KEY) return;
+  try {
+    const subRes = await fetch(`https://api.stripe.com/v1/subscriptions/${encodeURIComponent(session.subscription)}`, { headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}` } });
+    const sub = await subRes.json();
+    const installments = Number(sub?.metadata?.installments || 0);
+    if (!subRes.ok || !installments || sub.cancel_at) return;
+    const start = Number(sub.start_date || Math.floor(Date.now() / 1000));
+    const cancelAt = start + Math.round((installments - 1) * 30.44 * 86400 + 15 * 86400);
+    const body = new URLSearchParams({ cancel_at: String(cancelAt), proration_behavior: 'none' });
+    const upd = await fetch(`https://api.stripe.com/v1/subscriptions/${encodeURIComponent(session.subscription)}`, { method: 'POST', headers: { Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`, 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() });
+    if (!upd.ok) console.error('Installment cancel_at update failed', session.subscription, (await upd.json())?.error?.message);
+  } catch (error) {
+    console.error('Installment cancel_at error', error && error.message);
+  }
+}
+
 async function processEnrollmentPayment(event) {
   const object = event.data && event.data.object;
   const offerId = object?.metadata?.offer_id || object?.client_reference_id;
@@ -55,6 +77,7 @@ async function processEnrollmentPayment(event) {
     await serviceRequest(`/rest/v1/onboarding_projects?id=eq.${encodeURIComponent(project.id)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ payment_status: 'paid', membership_status: 'approved', onboarding_status: 'awaiting_admin' }) });
     await serviceRequest(`/rest/v1/coaching_applications?id=eq.${encodeURIComponent(project.application_id)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'Paid: Ready to Invite', payment_status: 'paid' }) });
     await completeLaunchTask(project.id, 'Verify payment or approved exemption');
+    await endInstallmentsAfterLastPayment(object);
     if (String(offer.payment_option || '').startsWith('echelon_12_')) {
       const clientName = project.coaching_applications?.full_name || 'this client';
       const checkinDue = new Date(Date.now() + 70 * 24 * 60 * 60 * 1000).toISOString();
@@ -116,7 +139,7 @@ async function processShopOrder(event) {
   });
 }
 
-// Echelon Online Coaching: the $97 Custom 12-Week Program (+ optional
+// Echelon Online Coaching: the $147 Echelon Blueprint (Custom 12-Week Program) (+ optional
 // $27 Holiday Travel Pack add-on, same session, extra line item).
 // metadata[intake_id] ties this checkout session back to the
 // plan_intakes row api/plan/submit-intake.js created before Stripe was
@@ -166,7 +189,7 @@ async function processPlanMonthlyCoaching(event) {
   await serviceRequest(`/rest/v1/plan_intakes?id=eq.${encodeURIComponent(intakeId)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ monthly_coaching_status: 'subscribed', monthly_coaching_subscribed_at: subscribedAt, updated_at: subscribedAt }) });
   const email = object?.customer_details?.email || object?.customer_email || 'unknown email';
   await notifyOwner({
-    subject: 'New Monthly Coaching subscriber ($49/mo)',
+    subject: 'New Blueprint Coaching subscriber ($79/mo)',
     text: `${email} just started Monthly Coaching right after their Custom 12-Week Program purchase (intake ${intakeId}).`,
   });
 }

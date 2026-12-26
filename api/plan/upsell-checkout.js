@@ -85,8 +85,9 @@ module.exports = async function planUpsellCheckout(req, res) {
     return res.status(429).json({ error: 'Too many requests. Please wait a minute and try again.' });
   }
 
-  const price = process.env.STRIPE_PRICE_PLAN_MONTHLY_COACHING;
-  if (!process.env.STRIPE_SECRET_KEY || !price || !process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  // Blueprint Coaching, $79/month (Dec 2026), priced inline.
+  const COACHING_CENTS = 7900;
+  if (!process.env.STRIPE_SECRET_KEY || !process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return res.status(503).json({ error: 'Checkout is being prepared. Please try again shortly.' });
   }
 
@@ -100,7 +101,10 @@ module.exports = async function planUpsellCheckout(req, res) {
 
   const params = new URLSearchParams();
   params.set('mode', 'subscription');
-  params.set('line_items[0][price]', price);
+  params.set('line_items[0][price_data][currency]', 'usd');
+  params.set('line_items[0][price_data][unit_amount]', String(COACHING_CENTS));
+  params.set('line_items[0][price_data][product_data][name]', 'Echelon Blueprint Coaching');
+  params.set('line_items[0][price_data][recurring][interval]', 'month');
   params.set('line_items[0][quantity]', '1');
   if (intake.stripe_customer_id) {
     params.set('customer', intake.stripe_customer_id);

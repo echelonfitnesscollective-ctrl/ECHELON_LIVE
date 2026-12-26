@@ -1,6 +1,6 @@
 'use strict';
 
-// Echelon Online Coaching intake (pages/plan.html, $97 Custom 12-Week
+// Echelon Online Coaching intake (pages/plan.html, $147 Echelon Blueprint
 // Program). A flagged buyer (pregnancy, injury, heart condition, eating
 // disorder) still pays and gets an intake row like anyone else - the
 // coach reviews these personally (call within 24-48h, text/email if no

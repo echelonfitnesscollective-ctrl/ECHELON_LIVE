@@ -37,6 +37,42 @@ const PAYMENT_OPTIONS = {
   private_group_team_10: { priceEnv: 'STRIPE_PRICE_PRIVATE_GROUP_TEAM_10', couponEnv: 'STRIPE_COUPON_TEAM_DEPOSIT_CREDIT', mode: 'subscription', label: 'Private Group Training · Team Monthly · 10 people · $600/mo' }
 };
 
+// Dec 2026 lineup (Echelon Private / Crew / Team Experience). These carry
+// their price in code (amount, in dollars) and check out with Stripe
+// inline price_data, so no Stripe Price or Vercel env var has to exist
+// first. `installments` = a subscription that auto-ends after that many
+// monthly payments (webhook sets cancel_at). `perPerson` = amount x group
+// size. The older env-priced options above stay valid for offers that
+// were already sent.
+const PRICED_OPTIONS = {
+  private_assessment: { amount: 95, mode: 'payment', label: 'Echelon Private · Assessment session · $95 (credited if you join)' },
+  private_12wk_2x_full: { amount: 1897, mode: 'payment', label: 'Echelon Private · 12-Week In-Home Transformation · 2x/week · $1,897' },
+  private_12wk_2x_monthly: { amount: 679, mode: 'subscription', installments: 3, label: 'Echelon Private · 12-Week In-Home Transformation · 2x/week · 3 payments of $679' },
+  private_12wk_3x_full: { amount: 2597, mode: 'payment', label: 'Echelon Private · 12-Week In-Home Transformation · 3x/week · $2,597' },
+  private_12wk_3x_monthly: { amount: 899, mode: 'subscription', installments: 3, label: 'Echelon Private · 12-Week In-Home Transformation · 3x/week · 3 payments of $899' },
+  private_founding_2x_full: { amount: 1597, mode: 'payment', label: 'Echelon Private · Founding Client · 12 weeks · 2x/week · $1,597' },
+  private_continue_2x_monthly: { amount: 640, mode: 'subscription', label: 'Echelon Private · Ongoing · 2x/week · $640/month' },
+  crew_monthly: { amount: 199, perPerson: true, minPeople: 3, maxPeople: 12, mode: 'subscription', label: 'Echelon Crew · Private Group · 2x/week' },
+  team_experience: { amount: 249, basePeople: 10, addonAmount: 20, minPeople: 3, maxPeople: 40, mode: 'payment', label: 'Echelon Team Experience · one-time group session' }
+};
+
+function pricedLineItems(key, option, groupSize) {
+  const product = { name: option.label.split(' · $')[0] };
+  const recurring = option.mode === 'subscription' ? { interval: 'month' } : undefined;
+  const item = (amount, quantity, name) => ({ price_data: { currency: 'usd', unit_amount: Math.round(amount * 100), product_data: { name: name || product.name }, ...(recurring ? { recurring } : {}) }, quantity });
+  if (option.perPerson) {
+    return { items: [item(option.amount, groupSize)], total: option.amount * groupSize, label: `${option.label} · ${groupSize} people · $${option.amount}/person/month ($${(option.amount * groupSize).toLocaleString('en-US')}/month)` };
+  }
+  if (option.basePeople) {
+    const extra = Math.max(0, groupSize - option.basePeople);
+    const items = [item(option.amount, 1, `${product.name} (up to ${option.basePeople} people)`)];
+    if (extra) items.push(item(option.addonAmount, extra, `${product.name} · additional person`));
+    const total = option.amount + extra * option.addonAmount;
+    return { items, total, label: `${option.label} · ${groupSize} people · $${total}` };
+  }
+  return { items: [item(option.amount, 1)], total: option.amount, label: option.label };
+}
+
 function siteUrl() { return String(process.env.SITE_URL || 'https://www.echelonfitness.co').replace(/\/$/, ''); }
 function jsonHeaders(key) { return { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }; }
 
@@ -216,11 +252,22 @@ module.exports = async function createEnrollmentOffer(request, response) {
   if (request.body?.action === 'send-waiver-reminder') return sendMemberReminder(request.body, 'waiver', response);
   if (request.body?.action === 'send-onboarding-reminder') return sendMemberReminder(request.body, 'onboarding', response);
   const { applicationId, paymentOption, groupSize } = request.body || {};
-  const option = PAYMENT_OPTIONS[paymentOption];
+  const option = PAYMENT_OPTIONS[paymentOption] || PRICED_OPTIONS[paymentOption];
   if (!applicationId || !option) return response.status(400).json({ error: 'Choose a configured Echelon payment option.' });
 
   let price, label, lineItems = null, resolvedGroupSize = null;
-  if (paymentOption === 'private_group_training') {
+  if (PRICED_OPTIONS[paymentOption]) {
+    if (option.perPerson || option.basePeople) {
+      resolvedGroupSize = Number(groupSize);
+      if (!Number.isInteger(resolvedGroupSize) || resolvedGroupSize < option.minPeople || resolvedGroupSize > option.maxPeople) {
+        return response.status(400).json({ error: `Enter a group size between ${option.minPeople} and ${option.maxPeople}.` });
+      }
+    }
+    const built = pricedLineItems(paymentOption, option, resolvedGroupSize);
+    price = null;
+    label = built.label;
+    lineItems = built.items;
+  } else if (paymentOption === 'private_group_training') {
     resolvedGroupSize = Number(groupSize);
     if (!Number.isInteger(resolvedGroupSize) || resolvedGroupSize < 3 || resolvedGroupSize > 25) {
       return response.status(400).json({ error: 'Enter a group size between 3 and 25.' });
@@ -255,7 +302,7 @@ module.exports = async function createEnrollmentOffer(request, response) {
     await supabase(`/rest/v1/enrollment_offers?project_id=eq.${encodeURIComponent(project.id)}&status=in.(draft,sent)`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'canceled' }) });
     const token = randomBytes(24).toString('hex');
     const now = new Date().toISOString();
-    const offerResult = await supabase('/rest/v1/enrollment_offers', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ project_id: project.id, allowed_payment_options: [{ key: paymentOption, label, mode: option.mode, coupon }], payment_option: paymentOption, stripe_price_id: price, line_items: lineItems, group_size: resolvedGroupSize, checkout_token: token, status: 'sent', payment_status: 'awaiting_payment', sent_at: now, expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() }) });
+    const offerResult = await supabase('/rest/v1/enrollment_offers', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ project_id: project.id, allowed_payment_options: [{ key: paymentOption, label, mode: option.mode, coupon, installments: option.installments || null }], payment_option: paymentOption, stripe_price_id: price, line_items: lineItems, group_size: resolvedGroupSize, checkout_token: token, status: 'sent', payment_status: 'awaiting_payment', sent_at: now, expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() }) });
     const offer = Array.isArray(offerResult.body) ? offerResult.body[0] : null;
     if (!offerResult.response.ok || !offer) return response.status(502).json({ error: 'The payment offer could not be created.' });
     await supabase(`/rest/v1/coaching_applications?id=eq.${encodeURIComponent(applicationId)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'Accepted: Payment Pending', application_status: 'approved', approved_program: label, payment_status: 'awaiting_payment', approved_at: now }) });
