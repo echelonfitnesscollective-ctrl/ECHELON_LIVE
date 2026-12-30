@@ -12,22 +12,22 @@
     // preselect "What Are You Applying For?".
     const RECOMMENDATIONS = {
         'self-guided': {
-            name: 'Echelon Online Coaching',
+            name: 'Echelon Blueprint',
             copy: 'A custom 12-week program built around your goal, delivered by email in 24–48 hours. No live application, no subscription.',
             href: 'plan.html',
-            cta: 'See Echelon Online Coaching'
+            cta: 'Start My Blueprint · $147'
         },
         '1-on-1': {
-            name: '1-On-1 Coaching',
-            copy: 'Full individual attention on your body, schedule and goals, with a coach who adjusts your plan as you go.',
+            name: 'Echelon Private',
+            copy: 'A 12-week in-home transformation with Coach Lex: 1-on-1 sessions at your home or gym, a custom plan, and weekly accountability.',
             href: 'coaching-application.html?program=1-on-1-coaching',
-            cta: 'Apply For 1-On-1 Coaching'
+            cta: 'Apply For Echelon Private'
         },
         group: {
-            name: 'Private Group Training / Organization Wellness',
-            copy: 'A custom group experience built around your team, company, church or friend group (3–25 people).',
+            name: 'Echelon Crew',
+            copy: 'Your own private training group of 3–6, coached twice a week at your home, office, church or park.',
             href: 'coaching-application.html?program=private-group-training',
-            cta: 'Apply For Group Training'
+            cta: 'Start Your Crew'
         }
     };
 

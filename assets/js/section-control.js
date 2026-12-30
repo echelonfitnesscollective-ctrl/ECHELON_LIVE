@@ -123,7 +123,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         });
 
-        reorderCards(container, cards, data);
+        // Card order is set in index.html (Private, Crew, Blueprint, then the
+        // free Community Workout), so the database sort_order is not applied.
     } catch (_) {
         // Network or client error: cards keep their static markup and order.
     }

@@ -87,7 +87,9 @@ module.exports = async function planCheckout(req, res) {
   // Echelon Blueprint is priced here ($147, Dec 2026) with inline
   // price_data, so a price change never needs a new Stripe Price.
   const PLAN_PRICE_CENTS = 14700;
-  const addonPrice = process.env.STRIPE_PRICE_PLAN_HOLIDAY_TRAVEL_PACK;
+  // Travel & Busy-Week Pack add-on ($27), also inline (was the seasonal
+  // Holiday Travel Pack Stripe Price).
+  const ADDON_PRICE_CENTS = 2700;
   if (!process.env.STRIPE_SECRET_KEY || !process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return res.status(503).json({ error: 'Checkout is being prepared. Please try again shortly.' });
   }
@@ -112,8 +114,10 @@ module.exports = async function planCheckout(req, res) {
   params.set('line_items[0][price_data][unit_amount]', String(PLAN_PRICE_CENTS));
   params.set('line_items[0][price_data][product_data][name]', 'Echelon Blueprint · Custom 12-Week Program');
   params.set('line_items[0][quantity]', '1');
-  if (wantsAddon && addonPrice) {
-    params.set('line_items[1][price]', addonPrice);
+  if (wantsAddon) {
+    params.set('line_items[1][price_data][currency]', 'usd');
+    params.set('line_items[1][price_data][unit_amount]', String(ADDON_PRICE_CENTS));
+    params.set('line_items[1][price_data][product_data][name]', 'Travel & Busy-Week Pack');
     params.set('line_items[1][quantity]', '1');
   }
   params.set('customer_email', intake.email);

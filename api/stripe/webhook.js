@@ -165,7 +165,7 @@ async function processPlanOrder(event) {
     const email = object?.customer_details?.email || object?.customer_email || 'unknown email';
     await notifyOwner({
       subject: `New Echelon Online Coaching order: ${amount}`,
-      text: `A Custom 12-Week Program order just came in.\n\nEmail: ${email}\nAmount: ${amount}\nHoliday Travel Pack add-on: ${object?.metadata?.addon_travel_pack === 'true' ? 'yes' : 'no'}\n\nThe intake is now marked paid in plan_intakes (id ${intakeId}). It's ready for the approval queue once that's built.`,
+      text: `A Custom 12-Week Program order just came in.\n\nEmail: ${email}\nAmount: ${amount}\nTravel & Busy-Week Pack add-on: ${object?.metadata?.addon_travel_pack === 'true' ? 'yes' : 'no'}\n\nThe intake is now marked paid in plan_intakes (id ${intakeId}). It's ready for the approval queue once that's built.`,
     });
   } else if (expired) {
     await serviceRequest(`/rest/v1/plan_intakes?id=eq.${encodeURIComponent(intakeId)}&status=eq.checkout_pending`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'expired', updated_at: new Date().toISOString() }) });

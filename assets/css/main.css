@@ -7116,3 +7116,13 @@ MOBILE
         padding:30px 22px;
     }
 }
+
+#training .next-session {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-left: 2px solid var(--primary);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: #e8e8e8;
+}
+#training .next-session strong { color: var(--primary); }

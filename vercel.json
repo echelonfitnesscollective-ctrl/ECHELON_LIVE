@@ -20,7 +20,8 @@
     { "source": "/privacy.html", "destination": "/pages/privacy.html", "permanent": true },
     { "source": "/resources-hub.html", "destination": "/pages/resources-hub.html", "permanent": true },
     { "source": "/terms.html", "destination": "/pages/terms.html", "permanent": true },
-    { "source": "/waitlist.html", "destination": "/pages/waitlist.html", "permanent": true }
+    { "source": "/waitlist.html", "destination": "/pages/waitlist.html", "permanent": true },
+    { "source": "/pages/wedding-ready-group.html", "destination": "/#training", "permanent": true }
   ],
   "rewrites": [
     { "source": "/api/health", "destination": "/api/calendar/gateway?route=health" },
@@ -48,6 +49,12 @@
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
         { "key": "Content-Security-Policy", "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'self' https://plkdyvtriajpzcfgtwzp.supabase.co; frame-ancestors 'none'; form-action 'self' https://formspree.io; script-src 'self' https://cdn.jsdelivr.net https://us-assets.i.posthog.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://plkdyvtriajpzcfgtwzp.supabase.co https://formspree.io https://us.i.posthog.com https://us-assets.i.posthog.com; upgrade-insecure-requests" }
+      ]
+    },
+    {
+      "source": "/pages/programs/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
     },
     {
