@@ -114,7 +114,7 @@ function installSharedFooter() {
             </div>
             <div class="footer-links-row"><a href="${prefix}index.html">HOME</a><a href="${prefix}index.html#about">ABOUT</a><a href="${prefix}index.html#training">TRAINING</a><a href="${prefix}index.html#resources">RESOURCES</a><a href="${prefix}index.html#shop">SHOP</a><a href="${prefix}index.html#contact">CONTACT</a></div>
             <div class="footer-opportunities" aria-label="Work with Echelon"><span>WORK WITH ECHELON</span><a href="${prefix}index.html?inquiry=sponsor#contact">APPLY TO BE A SPONSOR</a><a href="${prefix}index.html?inquiry=coach#contact">APPLY TO COACH</a></div>
-            <div class="footer-actions"><a href="${prefix}pages/member-login.html" class="btn-primary">MEMBER PORTAL</a></div>
+            <div class="footer-actions"><a href="https://app.echelonfitness.co/home" class="btn-primary">MEMBER PORTAL</a></div>
         </div>
         <div class="footer-bottom"><p>© 2026 Echelon Fitness Collective. All Rights Reserved.</p><div class="footer-legal"><a href="${prefix}pages/privacy.html">Privacy Policy</a><a href="${prefix}pages/terms.html">Terms &amp; Conditions</a><a href="${prefix}pages/disclaimer.html">Disclaimer</a></div></div>
         <div class="footer-credit-wrap"><a href="https://intentrev.net" target="_blank" rel="noopener" class="footer-credit"><img src="${prefix}assets/images/intent-logo-i1.svg" alt="Intent" loading="lazy"><span>Designed with <strong>INTENT</strong></span></a></div>`;
