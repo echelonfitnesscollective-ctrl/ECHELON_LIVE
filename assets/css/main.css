@@ -7176,18 +7176,28 @@ MOBILE
 }
 #training .next-session strong { color: var(--primary); }
 
-/* Phones: the Training Hub arrows sit in a row under the cards so they
-   never cover card text. */
+/* Phones: the next Training Hub card peeks in, and small see-through
+   arrows sit at the screen edges, outside the card text. */
 @media (max-width: 768px) {
-    #training .carousel-wrapper { padding-bottom: 58px; }
+    #training .training-carousel { gap: 14px; }
+    #training .training-card { flex: 0 0 78vw; }
+    #training .carousel-wrapper { padding-bottom: 0; }
     #training .carousel-arrow,
     #training .carousel-arrow:hover {
-        top: auto;
-        bottom: 0;
-        transform: none;
+        top: 50%;
+        bottom: auto;
+        transform: translateY(-50%);
+        width: 30px;
+        height: 30px;
+        opacity: 1;
+        background: rgba(0, 0, 0, .35);
+        border: 1px solid rgba(255, 255, 255, .35);
+        color: #fff;
+        box-shadow: none;
+        backdrop-filter: blur(3px);
     }
-    #training .left-arrow { left: calc(50% - 46px); }
-    #training .right-arrow { right: calc(50% - 46px); }
+    #training .left-arrow { left: -14px; }
+    #training .right-arrow { right: -14px; }
 }
 
 /* ==========================================
