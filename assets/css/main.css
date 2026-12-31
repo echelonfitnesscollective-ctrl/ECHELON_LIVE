@@ -7175,3 +7175,17 @@ MOBILE
     color: #e8e8e8;
 }
 #training .next-session strong { color: var(--primary); }
+
+/* Phones: the Training Hub arrows sit in a row under the cards so they
+   never cover card text. */
+@media (max-width: 768px) {
+    #training .carousel-wrapper { padding-bottom: 58px; }
+    #training .carousel-arrow,
+    #training .carousel-arrow:hover {
+        top: auto;
+        bottom: 0;
+        transform: none;
+    }
+    #training .left-arrow { left: calc(50% - 46px); }
+    #training .right-arrow { right: calc(50% - 46px); }
+}

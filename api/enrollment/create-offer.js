@@ -46,10 +46,10 @@ const PAYMENT_OPTIONS = {
 // were already sent.
 const PRICED_OPTIONS = {
   private_assessment: { amount: 95, mode: 'payment', label: 'Echelon Private · Assessment session · $95 (credited if you join)' },
-  private_12wk_2x_full: { amount: 1897, mode: 'payment', label: 'Echelon Private · 12-Week In-Home Transformation · 2x/week · $1,897' },
-  private_12wk_2x_monthly: { amount: 679, mode: 'subscription', installments: 3, label: 'Echelon Private · 12-Week In-Home Transformation · 2x/week · 3 payments of $679' },
-  private_12wk_3x_full: { amount: 2597, mode: 'payment', label: 'Echelon Private · 12-Week In-Home Transformation · 3x/week · $2,597' },
-  private_12wk_3x_monthly: { amount: 899, mode: 'subscription', installments: 3, label: 'Echelon Private · 12-Week In-Home Transformation · 3x/week · 3 payments of $899' },
+  private_12wk_2x_full: { amount: 1897, mode: 'payment', label: 'Echelon Private · 12-Week 1-on-1 Coaching · 2x/week · $1,897' },
+  private_12wk_2x_monthly: { amount: 679, mode: 'subscription', installments: 3, label: 'Echelon Private · 12-Week 1-on-1 Coaching · 2x/week · 3 payments of $679' },
+  private_12wk_3x_full: { amount: 2597, mode: 'payment', label: 'Echelon Private · 12-Week 1-on-1 Coaching · 3x/week · $2,597' },
+  private_12wk_3x_monthly: { amount: 899, mode: 'subscription', installments: 3, label: 'Echelon Private · 12-Week 1-on-1 Coaching · 3x/week · 3 payments of $899' },
   private_founding_2x_full: { amount: 1597, mode: 'payment', label: 'Echelon Private · Founding Client · 12 weeks · 2x/week · $1,597' },
   private_continue_2x_monthly: { amount: 640, mode: 'subscription', label: 'Echelon Private · Ongoing · 2x/week · $640/month' },
   crew_monthly: { amount: 199, smallGroupAmount: 249, smallGroupMax: 3, perPerson: true, minPeople: 3, maxPeople: 12, mode: 'subscription', label: 'Echelon Crew · Private Group · 2x/week' },
