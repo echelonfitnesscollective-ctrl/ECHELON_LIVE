@@ -288,7 +288,6 @@ function buildResourceCard(item, cat) {
     const pdf = resourcePdfFor(item.id);
     const ctaLabel = item.type === 'links' ? 'VIEW GUIDES' : 'READ GUIDE';
     card.innerHTML = `
-        <span class="resource-card-badge">${cat.num} &middot; ${cat.label}</span>
         <h3>${item.title}</h3>
         <p>${item.description}</p>
         <span class="resource-card-foot"><span class="resource-card-cta">${ctaLabel} &rarr;</span>${pdf ? '<span class="resource-pdf-flag">PDF</span>' : ''}</span>
@@ -341,7 +340,12 @@ function closeResourceModal() {
 
 function setActiveResourceCategory(catId, scrollIntoView) {
     document.querySelectorAll('.resource-library-nav button').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.cat === catId);
+        const on = btn.dataset.cat === catId;
+        btn.classList.toggle('active', on);
+        // Keep the chosen chip visible in the one-row scrolling nav on phones.
+        if (on && btn.parentElement && btn.parentElement.scrollWidth > btn.parentElement.clientWidth) {
+            btn.parentElement.scrollTo({ left: btn.offsetLeft - 16, behavior: 'smooth' });
+        }
     });
     document.querySelectorAll('.resource-category-block').forEach(block => {
         block.hidden = block.dataset.cat !== catId;
