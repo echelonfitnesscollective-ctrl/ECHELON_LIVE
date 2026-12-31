@@ -125,6 +125,7 @@ module.exports = async function planCheckout(req, res) {
   params.set('success_url', `${siteUrl}/pages/plan-success.html?session_id={CHECKOUT_SESSION_ID}&intake=${intakeId}`);
   params.set('cancel_url', `${siteUrl}/pages/plan.html`);
   params.set('billing_address_collection', 'auto');
+  if (String(process.env.STRIPE_ALLOW_PROMOTION_CODES).toLowerCase() === 'true') params.set('allow_promotion_codes', 'true');
   params.set('metadata[order_type]', 'plan');
   params.set('metadata[intake_id]', intakeId);
   params.set('metadata[addon_travel_pack]', wantsAddon ? 'true' : 'false');
