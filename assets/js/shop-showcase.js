@@ -78,17 +78,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     // by product id. Not persisted - only the cart itself is.
     const selection = new Map(catalog.map((p) => [p.id, { color: p.colors[0]?.name || null, size: null }]));
 
-    // Mobile carousel autoplay state, one entry per carousel (the
-    // apparel grid and the nutrition grid both get this treatment).
-    // `interacted` latches true the first time the visitor touches,
-    // drags, or scrolls that carousel themselves and never resets
-    // (short of a viewport resize across the mobile breakpoint), so
-    // autoplay never fights a swipe already in progress.
-    const carouselStates = new Map();
-    function carouselState(grid) {
-        if (!carouselStates.has(grid)) carouselStates.set(grid, { timer: null, interacted: false });
-        return carouselStates.get(grid);
-    }
+    // The product sheet: tapping a product tile opens one product's
+    // full card (photo, colors, sizes, Add to Cart) in a panel - a
+    // bottom sheet on phones, a centered panel on larger screens.
+    let openProductId = null;
 
     function productCard(product) {
         const sel = selection.get(product.id);
@@ -124,93 +117,45 @@ document.addEventListener('DOMContentLoaded', async () => {
         </article>`;
     }
 
-    const mobileCarouselQuery = window.matchMedia('(max-width:600px)');
-
-    // On a mobile carousel, each direct child is a full-width
-    // scroll-snap slide (works for .shop-card and .nutrition-
-    // showcase-card alike, since both grids only ever hold their own
-    // cards as direct children) - "current slide" is just whichever
-    // one's left edge sits closest to the current scroll position.
-    function carouselIndex(grid) {
-        const cards = [...grid.children];
-        if (!cards.length) return 0;
-        let closest = 0;
-        let closestDist = Infinity;
-        cards.forEach((card, i) => {
-            const dist = Math.abs(card.offsetLeft - grid.scrollLeft);
-            if (dist < closestDist) {
-                closestDist = dist;
-                closest = i;
-            }
-        });
-        return closest;
-    }
-
-    function carouselGoTo(grid, index, smooth) {
-        const cards = grid.children;
-        if (!cards.length) return;
-        const clamped = ((index % cards.length) + cards.length) % cards.length;
-        grid.scrollTo({ left: cards[clamped].offsetLeft, behavior: smooth ? 'smooth' : 'auto' });
-    }
-
-    function stopCarouselAutoplay(grid) {
-        const state = carouselState(grid);
-        if (state.timer) {
-            clearInterval(state.timer);
-            state.timer = null;
-        }
-    }
-
-    // Autoplay only runs for whichever carousel is actually showing -
-    // the apparel and nutrition tabs are mutually exclusive, so there's
-    // no reason to animate a grid sitting in a hidden tab panel.
-    function startCarouselAutoplay(grid) {
-        stopCarouselAutoplay(grid);
-        const state = carouselState(grid);
-        if (!mobileCarouselQuery.matches || state.interacted) return;
-        const panel = grid.closest('.goods-panel');
-        if (panel && !panel.classList.contains('active')) return;
-        state.timer = setInterval(() => {
-            carouselGoTo(grid, carouselIndex(grid) + 1, true);
-        }, 4500);
-    }
-
-    function markCarouselInteracted(grid) {
-        const state = carouselState(grid);
-        if (state.interacted) return;
-        state.interacted = true;
-        stopCarouselAutoplay(grid);
-    }
-
-    function initializeCarousel(grid) {
-        if (!grid) return;
-        // Any real touch, drag, or wheel input on the carousel means the
-        // visitor is browsing on their own - autoplay stops for good so
-        // it never fights a swipe already in progress.
-        grid.addEventListener('touchstart', () => markCarouselInteracted(grid), { passive: true });
-        grid.addEventListener('pointerdown', () => markCarouselInteracted(grid));
-        grid.addEventListener('wheel', () => markCarouselInteracted(grid), { passive: true });
-
-        if (typeof mobileCarouselQuery.addEventListener === 'function') {
-            mobileCarouselQuery.addEventListener('change', () => {
-                carouselState(grid).interacted = false;
-                startCarouselAutoplay(grid);
-            });
-        }
-
-        startCarouselAutoplay(grid);
+    function productTile(product) {
+        const sel = selection.get(product.id);
+        const activeColor = product.colors.find((c) => c.name === sel.color) || product.colors[0];
+        const dots = product.colors.length > 1
+            ? `<span class="shop-tile-colors">${product.colors.map((c) => `<i style="background:${c.hex}" title="${c.name}"></i>`).join('')}</span>`
+            : '';
+        return `<button type="button" class="shop-tile" data-open-product="${product.id}" aria-haspopup="dialog">
+            <span class="shop-tile-image">${efcPic(activeColor.image, `${product.name}, ${activeColor.name}`, false)}</span>
+            <span class="shop-tile-name">${product.name}</span>
+            <span class="shop-tile-meta"><span class="shop-tile-price">${efcMoney(product.priceCents)}</span>${dots}</span>
+        </button>`;
     }
 
     function renderGrid() {
         const grid = container.querySelector('.shop-grid');
-        if (!grid) return;
-        // A swatch or size change re-renders every card, which would
-        // otherwise snap the mobile carousel back to slide one every
-        // time - remember which slide was showing and restore it.
-        const onMobile = mobileCarouselQuery.matches;
-        const priorIndex = onMobile ? carouselIndex(grid) : 0;
-        grid.innerHTML = catalog.map(productCard).join('');
-        if (onMobile) carouselGoTo(grid, priorIndex, false);
+        if (grid) grid.innerHTML = catalog.map(productTile).join('');
+    }
+
+    function renderSheet() {
+        const panel = document.getElementById('shop-sheet-panel');
+        if (!panel || !openProductId) return;
+        const product = catalog.find((p) => p.id === openProductId);
+        if (!product) return;
+        panel.innerHTML = `<button type="button" class="shop-sheet-close" id="shop-sheet-close" aria-label="Close">&times;</button>${productCard(product)}`;
+    }
+
+    function openSheet(productId) {
+        openProductId = productId;
+        renderSheet();
+        document.getElementById('shop-sheet-overlay')?.classList.add('open');
+        document.getElementById('shop-sheet')?.classList.add('open');
+        document.body.classList.add('shop-sheet-open');
+    }
+
+    function closeSheet() {
+        openProductId = null;
+        document.getElementById('shop-sheet-overlay')?.classList.remove('open');
+        document.getElementById('shop-sheet')?.classList.remove('open');
+        document.body.classList.remove('shop-sheet-open');
     }
 
     function cartLine(item, index) {
@@ -338,38 +283,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         else navActions.append(cartButton);
     }
 
-    container.innerHTML = `<div class="shop-showcase-heading"><span class="section-tag">ECHELON GOODS</span><h2 class="section-title">WEAR THE STANDARD.</h2><p>Purpose-built essentials and performance nutrition, organized around how you train, recover, and live.</p></div><div class="goods-tabs"><button class="goods-tab active" data-goods-view="apparel">ECHELON GOODS</button><button class="goods-tab" data-goods-view="nutrition">PERFORMANCE NUTRITION</button></div><section class="goods-panel active" data-goods-panel="apparel"><div class="shop-toolbar"><p class="shop-toolbar-note">Made to order and printed locally. Ships in 5-7 business days.</p></div><div class="shop-carousel-wrap"><button type="button" class="shop-carousel-arrow shop-carousel-prev" data-carousel-nav="prev" aria-label="Previous product">‹</button><div class="shop-grid"></div><button type="button" class="shop-carousel-arrow shop-carousel-next" data-carousel-nav="next" aria-label="Next product">›</button></div></section><section class="goods-panel" data-goods-panel="nutrition"><div class="nutrition-showcase-intro"><span class="checkin-tag">AMWAY PERFORMANCE NUTRITION</span><h3>SUPPORT THE WORK.</h3><p>Selected products available through Echelon’s independent Amway distributor links. Review product details and use only as appropriate for your own goals and needs.</p></div><div class="shop-carousel-wrap nutrition-carousel-wrap"><button type="button" class="shop-carousel-arrow shop-carousel-prev" data-carousel-nav="prev" aria-label="Previous product">‹</button><div class="nutrition-showcase-grid"><article class="nutrition-showcase-card">${efcPic("assets/images/amway_prod_1.jpg", "XS Whey Protein", false)}<span>MUSCLE RECOVERY</span><h3>XS™ WHEY PROTEIN</h3><p>A protein option for members looking to support their daily nutrition routine.</p><a href="https://amway.com/share-link/tKb6jO81I" target="_blank" rel="noopener" class="btn-secondary">VIEW PRODUCT →</a></article><article class="nutrition-showcase-card">${efcPic("assets/images/amway_prod_2.jpg", "XS Creatine Plus", false)}<span>POWER &amp; PERFORMANCE</span><h3>XS™ CREATINE+</h3><p>A performance-focused option for structured training and strength work.</p><a href="https://www.amway.com/en_US/XS™-Creatine%2B-p-128463" target="_blank" rel="noopener" class="btn-secondary">VIEW PRODUCT →</a></article><article class="nutrition-showcase-card">${efcPic("assets/images/amway_prod_3.jpg", "XS Muscle Multiplier", false)}<span>TRAINING SUPPORT</span><h3>XS™ MUSCLE MULTIPLIER</h3><p>A nutrition option to explore alongside your training and recovery plan.</p><a href="https://www.amway.com/en_US/XS™-Muscle-Multiplier---Berry-Blast-p-126753?searchTerm=MUS" target="_blank" rel="noopener" class="btn-secondary">VIEW PRODUCT →</a></article></div><button type="button" class="shop-carousel-arrow shop-carousel-next" data-carousel-nav="next" aria-label="Next product">›</button></div><div class="amway-showcase-disclaimer"><strong>Independent Distributor Disclaimer:</strong> Echelon Fitness Collective is an Independent Business Owner of Amway products. XS™, Nutrilite™, and Double X™ are registered trademarks of Amway Corp. Purchases are processed through official distributor links.</div></section>`;
+    container.innerHTML = `<div class="shop-showcase-heading"><span class="section-tag">ECHELON GOODS</span><h2 class="section-title">WEAR THE STANDARD.</h2><p>Echelon apparel, plus the nutrition I actually recommend.</p></div><div class="goods-block"><div class="goods-block-head"><h3>APPAREL</h3><p>Made to order, printed locally. Ships in 5-7 business days.</p></div><div class="shop-grid"></div></div><div class="goods-block"><div class="goods-block-head"><h3>NUTRITION I RECOMMEND</h3><p>Products I use and recommend, through my independent Amway distributor links.</p></div><div class="nutrition-list"><article class="nutrition-row">${efcPic("assets/images/amway_prod_1.jpg", "XS Whey Protein", false)}<div><span>MUSCLE RECOVERY</span><h4>XS™ WHEY PROTEIN</h4><p>A protein option to help you hit your daily protein.</p></div><a href="https://amway.com/share-link/tKb6jO81I" target="_blank" rel="noopener" class="nutrition-row-link">VIEW →</a></article><article class="nutrition-row">${efcPic("assets/images/amway_prod_2.jpg", "XS Creatine Plus", false)}<div><span>POWER &amp; PERFORMANCE</span><h4>XS™ CREATINE+</h4><p>A performance option for structured strength training.</p></div><a href="https://www.amway.com/en_US/XS™-Creatine%2B-p-128463" target="_blank" rel="noopener" class="nutrition-row-link">VIEW →</a></article><article class="nutrition-row">${efcPic("assets/images/amway_prod_3.jpg", "XS Muscle Multiplier", false)}<div><span>TRAINING SUPPORT</span><h4>XS™ MUSCLE MULTIPLIER</h4><p>An option to explore alongside your training and recovery.</p></div><a href="https://www.amway.com/en_US/XS™-Muscle-Multiplier---Berry-Blast-p-126753?searchTerm=MUS" target="_blank" rel="noopener" class="nutrition-row-link">VIEW →</a></article></div><a class="nutrition-catalog-link" href="https://amway.com/share-link/ClXesZdrf" target="_blank" rel="noopener">VIEW FULL CATALOG →</a><p class="amway-showcase-disclaimer">Echelon Fitness Collective is an Independent Business Owner of Amway products. XS™, Nutrilite™ and Double X™ are trademarks of Amway Corp. Purchases are processed through official distributor links.</p></div>`;
 
     renderGrid();
     renderCart();
-    initializeCarousel(container.querySelector('.shop-grid'));
-    initializeCarousel(container.querySelector('.nutrition-showcase-grid'));
 
-    const nutritionCarouselWrap = container.querySelector('.nutrition-carousel-wrap');
-    if (nutritionCarouselWrap) {
-        const catalogLink = document.createElement('a');
-        catalogLink.className = 'nutrition-catalog-link';
-        catalogLink.href = 'https://amway.com/share-link/ClXesZdrf';
-        catalogLink.target = '_blank';
-        catalogLink.rel = 'noopener';
-        catalogLink.textContent = 'VIEW FULL CATALOG →';
-        nutritionCarouselWrap.after(catalogLink);
-    }
-
-    container.querySelectorAll('[data-goods-view]').forEach(button => button.addEventListener('click', () => {
-        const view = button.dataset.goodsView;
-        container.querySelectorAll('[data-goods-view]').forEach(item => item.classList.toggle('active', item === button));
-        container.querySelectorAll('[data-goods-panel]').forEach((panel) => {
-            const isActive = panel.dataset.goodsPanel === view;
-            panel.classList.toggle('active', isActive);
-            // Autoplay only makes sense for whichever carousel the
-            // visitor can actually see.
-            const grid = panel.querySelector('.shop-grid, .nutrition-showcase-grid');
-            if (!grid) return;
-            if (isActive) startCarouselAutoplay(grid);
-            else stopCarouselAutoplay(grid);
-        });
-    }));
+    const sheetHost = document.createElement('div');
+    sheetHost.innerHTML = '<div class="shop-sheet-overlay" id="shop-sheet-overlay"></div><div class="shop-sheet" id="shop-sheet" role="dialog" aria-modal="true" aria-label="Product"><div class="shop-sheet-panel" id="shop-sheet-panel"></div></div>';
+    document.body.appendChild(sheetHost);
 
     // Event delegation on the container: the grid re-renders whenever a
     // swatch or size changes, so listeners are bound once here rather
@@ -378,13 +299,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     // live outside .container (see the reveal-transform note above), so
     // a listener scoped to .container would miss every click inside them.
     document.body.addEventListener('click', (event) => {
-        const carouselNav = event.target.closest('[data-carousel-nav]');
-        if (carouselNav) {
-            const grid = carouselNav.closest('.shop-carousel-wrap')?.querySelector('.shop-grid, .nutrition-showcase-grid');
-            if (grid) {
-                markCarouselInteracted(grid);
-                carouselGoTo(grid, carouselIndex(grid) + (carouselNav.dataset.carouselNav === 'next' ? 1 : -1), true);
-            }
+        const tile = event.target.closest('[data-open-product]');
+        if (tile) {
+            openSheet(tile.dataset.openProduct);
+            return;
+        }
+        if (event.target.closest('#shop-sheet-close') || event.target === document.getElementById('shop-sheet-overlay') || event.target === document.getElementById('shop-sheet')) {
+            closeSheet();
             return;
         }
 
@@ -415,6 +336,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const sel = selection.get(productId);
             sel.color = swatchBtn.dataset.color;
             renderGrid();
+            renderSheet();
             return;
         }
 
@@ -423,7 +345,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const productId = sizeBtn.dataset.product;
             const sel = selection.get(productId);
             sel.size = sizeBtn.dataset.size;
-            renderGrid();
+            renderSheet();
             return;
         }
 
@@ -449,6 +371,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 });
             }
             renderCart();
+            closeSheet();
             openCart();
             return;
         }
@@ -536,6 +459,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
             closeLightbox();
+            closeSheet();
             closeCart();
         }
     });

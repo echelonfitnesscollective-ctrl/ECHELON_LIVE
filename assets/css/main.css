@@ -7189,3 +7189,72 @@ MOBILE
     #training .left-arrow { left: calc(50% - 46px); }
     #training .right-arrow { right: calc(50% - 46px); }
 }
+
+/* ==========================================
+   SHOP v2: apparel tile grid + product sheet, nutrition rows
+========================================== */
+#shop .shop-showcase-heading{margin-bottom:34px}
+.goods-block{margin-bottom:48px}
+.goods-block-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:18px;border-bottom:1px solid rgba(215,181,91,.3)}
+.goods-block-head h3{margin:0;color:var(--primary);font:700 .8rem 'Montserrat',sans-serif;letter-spacing:.18em}
+.goods-block-head p{margin:0;color:#9a9a98;font-size:.8rem}
+#shop .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;overflow:visible}
+.shop-tile{display:flex;flex-direction:column;gap:8px;padding:0 0 14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);text-align:left;cursor:pointer;color:#fff;transition:border-color .25s,transform .25s}
+.shop-tile:hover,.shop-tile:focus-visible{border-color:rgba(215,181,91,.65);transform:translateY(-3px)}
+.shop-tile-image{display:block;aspect-ratio:4/5;background:#0d0d0c;overflow:hidden}
+.shop-tile-image picture{display:block;width:100%;height:100%}
+.shop-tile-image img{width:100%;height:100%;object-fit:contain;display:block}
+.shop-tile-name{padding:0 14px;font:700 .8rem 'Montserrat',sans-serif;letter-spacing:.06em;line-height:1.3}
+.shop-tile-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px}
+.shop-tile-price{color:var(--primary);font:700 .8rem 'Montserrat',sans-serif}
+.shop-tile-colors{display:flex;gap:4px}
+.shop-tile-colors i{width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.35)}
+
+.shop-sheet-overlay{position:fixed;inset:0;z-index:6000;background:rgba(0,0,0,.78)!important;opacity:0;pointer-events:none;transition:opacity .25s}
+.shop-sheet-overlay.open{opacity:1;pointer-events:auto}
+.shop-sheet{position:fixed;inset:0;z-index:6001;display:flex;align-items:center;justify-content:center;padding:24px;pointer-events:none;opacity:0;transition:opacity .25s}
+.shop-sheet.open{pointer-events:auto;opacity:1}
+.shop-sheet-panel{position:relative;width:min(860px,100%);max-height:calc(100vh - 48px);overflow-y:auto;background:#121211;border:1px solid rgba(215,181,91,.45)}
+.shop-sheet-close{position:absolute;top:8px;right:10px;z-index:3;width:40px;height:40px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.6rem;cursor:pointer}
+.shop-sheet .shop-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:0;width:100%;max-width:none;margin:0}
+.shop-sheet .shop-card-image{min-height:100%}
+.shop-sheet .shop-card-info{padding:28px}
+body.shop-sheet-open{overflow:hidden}
+
+.nutrition-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.nutrition-row{display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;row-gap:10px;align-items:center;padding:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+.nutrition-row picture{grid-row:1/3;align-self:start}
+.nutrition-row picture,.nutrition-row img{display:block;width:84px;height:84px;object-fit:contain;background:#0d0d0c}
+.nutrition-row span{color:var(--primary);font:700 .6rem 'Montserrat',sans-serif;letter-spacing:.14em}
+.nutrition-row h4{margin:4px 0;color:#fff;font:700 .82rem 'Montserrat',sans-serif;letter-spacing:.04em}
+.nutrition-row p{margin:0;color:#aaa;font-size:.76rem;line-height:1.45}
+.nutrition-row-link{justify-self:start;padding:8px 14px;border:1px solid rgba(215,181,91,.6);color:var(--primary);font:700 .62rem 'Montserrat',sans-serif;letter-spacing:.1em;text-decoration:none}
+.nutrition-row-link:hover{background:rgba(215,181,91,.14);color:#fff}
+#shop .nutrition-catalog-link{display:inline-block;width:auto;min-height:0;padding:0;border:0;background:none;box-shadow:none;margin-top:16px;color:var(--primary);font:700 .7rem 'Montserrat',sans-serif;letter-spacing:.12em;text-decoration:none}
+#shop .amway-showcase-disclaimer{margin:16px 0 0;padding:0;border:0;background:none;color:#7d7d7b;font-size:.68rem;line-height:1.5}
+
+@media(max-width:760px){
+    #shop .shop-showcase-heading{margin-bottom:24px}
+    .goods-block{margin-bottom:36px}
+    #shop .shop-grid{grid-template-columns:1fr 1fr;gap:10px}
+    .shop-tile{padding-bottom:12px}
+    .shop-tile-name{padding:0 10px;font-size:.7rem}
+    .shop-tile-meta{padding:0 10px}
+    .shop-tile-price{font-size:.72rem}
+    /* Bottom sheet on phones */
+    .shop-sheet{align-items:flex-end;padding:0}
+    .shop-sheet-panel{width:100%;max-height:90vh;border-left:0;border-right:0;border-bottom:0;transform:translateY(24px);transition:transform .25s}
+    .shop-sheet.open .shop-sheet-panel{transform:none}
+    .shop-sheet .shop-card{grid-template-columns:1fr}
+    .shop-sheet .shop-card-image{min-height:0;height:min(52vh,420px)}
+    .shop-sheet .shop-card-info{padding:18px 18px 26px}
+    /* Nutrition: one column of compact rows on phones */
+    .nutrition-list{grid-template-columns:1fr;gap:10px}
+    .nutrition-row{grid-template-columns:64px minmax(0,1fr) auto;grid-template-rows:auto;padding:10px 12px}
+    .nutrition-row picture{grid-row:auto;align-self:center}
+    .nutrition-row picture,.nutrition-row img{width:64px;height:64px}
+    .nutrition-row h4{font-size:.72rem}
+    .nutrition-row p{font-size:.68rem;line-height:1.4}
+    .nutrition-row-link{align-self:center;padding:8px 10px;font-size:.58rem}
+}
+}
