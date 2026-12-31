@@ -121,3 +121,13 @@ body.resource-modal-open{overflow:hidden}
     .resource-principles>div{gap:16px;margin-top:14px}
     .resource-principles article+article{padding-top:16px}
 }
+
+/* Phones: Member Vault box sized to the screen */
+@media(max-width:760px){
+    .resource-vault-bridge{padding:24px 20px;gap:18px;margin-top:40px}
+    .resource-vault-bridge h2{font-size:clamp(1.7rem,8vw,2.2rem);line-height:1}
+    .resource-vault-bridge p{font-size:.85rem;line-height:1.6}
+    .resource-vault-list p{padding:11px 0;font-size:.62rem;line-height:1.4;display:flex;gap:10px}
+    .resource-vault-list p span{min-width:22px;flex:0 0 auto}
+    .resource-vault-list .btn-primary{margin-top:16px;display:block;width:100%;box-sizing:border-box}
+}
