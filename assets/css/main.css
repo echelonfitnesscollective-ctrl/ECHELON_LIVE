@@ -7303,3 +7303,27 @@ body.shop-sheet-open{overflow:hidden}
     #shop .shop-grid.goods-track,#shop .nutrition-list.goods-track{max-width:900px;margin-left:auto;margin-right:auto}
     #shop .nutrition-catalog-link,#shop .amway-showcase-disclaimer{display:block;max-width:900px;margin-left:auto;margin-right:auto}
 }
+
+/* GALLERY: swipe row of photo cards with captions over the photo */
+#media .media-carousel{border:0;background:none;box-shadow:none}
+.gallery-swipe{position:relative}
+.gallery-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
+.gallery-track::-webkit-scrollbar{display:none}
+.gallery-card{position:relative;flex:0 0 calc((100% - 28px) / 3);margin:0;scroll-snap-align:start;border:1px solid rgba(215,181,91,.3);background:#0d0d0c;overflow:hidden}
+.gallery-visual{aspect-ratio:4/5;overflow:hidden}
+.gallery-visual picture,.gallery-visual img,.gallery-visual video{display:block;width:100%;height:100%;object-fit:cover}
+.gallery-caption{position:absolute;left:0;right:0;bottom:0;padding:44px 16px 16px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.85));pointer-events:none}
+.gallery-caption span{color:var(--primary);font:700 .6rem 'Montserrat',sans-serif;letter-spacing:.16em}
+.gallery-caption p{margin:6px 0 0;color:#fff;font-size:.9rem;line-height:1.35}
+.gallery-hint{position:absolute;top:50%;transform:translateY(-50%);z-index:2;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);color:#fff;font-size:1.4rem;line-height:1;cursor:pointer;backdrop-filter:blur(3px)}
+.gallery-hint-prev{left:-18px}
+.gallery-hint-next{right:-18px}
+.gallery-count{margin:14px 0 0;color:#9a9a98;font:700 .62rem 'Montserrat',sans-serif;letter-spacing:.14em}
+@media(max-width:900px){.gallery-card{flex-basis:calc((100% - 14px) / 2)}}
+@media(max-width:600px){
+    .gallery-card{flex-basis:78%}
+    .gallery-hint{width:30px;height:30px;font-size:1.2rem}
+    .gallery-hint-prev{left:-14px}
+    .gallery-hint-next{right:-14px}
+    .gallery-caption p{font-size:.82rem}
+}

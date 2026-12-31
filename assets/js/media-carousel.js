@@ -35,28 +35,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    let active = 0;
-    const frame = document.createElement('div'); frame.className = 'media-frame';
-    const media = document.createElement('div'); media.className = 'media-visual';
-    const copy = document.createElement('div'); copy.className = 'media-copy';
-    const tag = document.createElement('span'); tag.className = 'checkin-tag';
-    const heading = document.createElement('h3');
-    const count = document.createElement('span'); count.className = 'media-count';
-    copy.append(tag, heading, count); frame.append(media, copy);
-    const controls = document.createElement('div'); controls.className = 'media-controls';
-    const previous = document.createElement('button'); previous.type = 'button'; previous.className = 'media-arrow'; previous.setAttribute('aria-label', 'Previous media item'); previous.textContent = '←';
-    const dots = document.createElement('div'); dots.className = 'media-dots';
-    const next = document.createElement('button'); next.type = 'button'; next.className = 'media-arrow'; next.setAttribute('aria-label', 'Next media item'); next.textContent = '→';
-    const dotButtons = items.map((item, index) => {
-        const button = document.createElement('button'); button.type = 'button'; button.className = 'media-dot'; button.setAttribute('aria-label', `Show ${item.label}`); button.addEventListener('click', () => show(index)); dots.append(button); return button;
-    });
-    controls.append(previous, dots, next); root.append(frame, controls);
-
-    function show(index) {
-        active = (index + items.length) % items.length;
-        const item = items[active]; media.replaceChildren();
+    // A swipe row: each photo or video is its own card with its caption
+    // laid over the bottom, the next card peeks in from the right, and
+    // see-through arrows sit at the edges as a swipe hint.
+    const wrap = document.createElement('div'); wrap.className = 'gallery-swipe';
+    const track = document.createElement('div'); track.className = 'gallery-track';
+    items.forEach((item, index) => {
+        const card = document.createElement('figure'); card.className = 'gallery-card';
+        const visual = document.createElement('div'); visual.className = 'gallery-visual';
         if (item.type === 'video') {
-            const video = document.createElement('video'); video.src = item.src; video.poster = item.poster || ''; video.controls = true; video.preload = 'metadata'; video.playsInline = true; media.append(video);
+            const video = document.createElement('video'); video.src = item.src; video.poster = item.poster || ''; video.controls = true; video.preload = 'metadata'; video.playsInline = true; visual.append(video);
         } else {
             const picture = document.createElement('picture');
             const webpMatch = item.src.match(/\.(jpe?g|png)$/i);
@@ -66,12 +54,29 @@ document.addEventListener('DOMContentLoaded', async () => {
                 source.type = 'image/webp';
                 picture.append(source);
             }
-            const image = document.createElement('img'); image.src = item.src; image.alt = item.label; image.loading = 'lazy'; picture.append(image);
-            media.append(picture);
+            const image = document.createElement('img'); image.src = item.src; image.alt = item.label; image.loading = index < 2 ? 'eager' : 'lazy'; picture.append(image);
+            visual.append(picture);
         }
-        tag.textContent = item.label; heading.textContent = item.caption;
-        count.textContent = `${String(active + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
-        dotButtons.forEach((dot, dotIndex) => { const isActive = dotIndex === active; dot.classList.toggle('active', isActive); dot.setAttribute('aria-current', String(isActive)); });
-    }
-    previous.addEventListener('click', () => show(active - 1)); next.addEventListener('click', () => show(active + 1)); show(0);
+        const caption = document.createElement('figcaption'); caption.className = 'gallery-caption';
+        const tag = document.createElement('span'); tag.textContent = item.label;
+        const text = document.createElement('p'); text.textContent = item.caption;
+        caption.append(tag, text);
+        card.append(visual, caption);
+        track.append(card);
+    });
+    const prev = document.createElement('button'); prev.type = 'button'; prev.className = 'gallery-hint gallery-hint-prev'; prev.setAttribute('aria-label', 'Previous'); prev.textContent = '‹';
+    const next = document.createElement('button'); next.type = 'button'; next.className = 'gallery-hint gallery-hint-next'; next.setAttribute('aria-label', 'Next'); next.textContent = '›';
+    const count = document.createElement('p'); count.className = 'gallery-count';
+    wrap.append(prev, track, next);
+    root.replaceChildren(wrap, count);
+
+    const step = () => (track.firstElementChild ? track.firstElementChild.getBoundingClientRect().width + 14 : 300);
+    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    const updateCount = () => {
+        const index = Math.min(items.length - 1, Math.round(track.scrollLeft / step()));
+        count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}  ·  SWIPE FOR MORE`;
+    };
+    track.addEventListener('scroll', () => window.requestAnimationFrame(updateCount), { passive: true });
+    updateCount();
 });
