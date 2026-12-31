@@ -1905,6 +1905,16 @@ RESOURCES
 .resources-vault-strip li:last-child{border-bottom:none}
 .resources-vault-strip .btn-secondary{white-space:nowrap}
 @media(max-width:860px){.resources-vault-strip{grid-template-columns:1fr}}
+/* Phones: the four resource cards sit in a 2x2 grid instead of stacking */
+@media(max-width:700px){
+    .resources-card-grid{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:32px}
+    .resource-preview-card{padding:16px 13px;gap:7px}
+    .resource-preview-card .checkin-tag{font-size:.55rem;letter-spacing:.12em;padding:4px 7px}
+    .resource-preview-card h3{font-size:.95rem;line-height:1.2}
+    .resource-preview-card p{font-size:.74rem;line-height:1.45}
+    .resource-preview-cta{font-size:.58rem}
+    .resources-vault-strip{padding:24px 20px;gap:20px}
+}
 
 .resources-grid{
 
