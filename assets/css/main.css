@@ -7258,3 +7258,38 @@ body.shop-sheet-open{overflow:hidden}
     .nutrition-row-link{align-self:center;padding:8px 10px;font-size:.58rem}
 }
 }
+
+/* SHOP v3: swipe tracks with a peek of the next card, separate nutrition heading */
+.goods-swipe{position:relative;margin-bottom:20px}
+#shop .shop-grid.goods-track,#shop .nutrition-list.goods-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.swipe-hint{display:none}
+#shop .nutrition-heading{margin-top:64px}
+.nutrition-tile{text-decoration:none}
+.nutrition-tile .shop-tile-image{aspect-ratio:1/1}
+.nutrition-tile-tag{padding:0 14px;color:var(--primary);font:700 .58rem 'Montserrat',sans-serif;letter-spacing:.14em}
+.nutrition-tile-desc{padding:0 14px;color:#aaa;font-size:.74rem;line-height:1.45}
+.nutrition-tile-cta{margin-top:auto;padding:4px 14px 0;color:var(--primary);font:700 .62rem 'Montserrat',sans-serif;letter-spacing:.1em}
+.shop-sheet-bar{position:sticky;top:0;z-index:4;display:flex;align-items:center;padding:12px 16px;background:#121211;border-bottom:1px solid rgba(215,181,91,.3)}
+.shop-sheet-back{border:0;background:none;color:var(--primary);font:700 .75rem 'Montserrat',sans-serif;letter-spacing:.08em;cursor:pointer;padding:6px 0}
+.shop-sheet-panel{max-height:calc(100dvh - 48px)}
+
+@media(max-width:760px){
+    #shop .nutrition-heading{margin-top:44px}
+    #shop .shop-grid.goods-track,#shop .nutrition-list.goods-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
+    #shop .goods-track::-webkit-scrollbar{display:none}
+    #shop .goods-track>*{flex:0 0 74%;scroll-snap-align:start}
+    .swipe-hint{display:flex;align-items:center;justify-content:center;position:absolute;top:34%;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);color:#fff;font-size:1.3rem;line-height:1;cursor:pointer;backdrop-filter:blur(3px)}
+    .swipe-hint-prev{left:6px}
+    .swipe-hint-next{right:6px}
+    .nutrition-tile-desc{padding:0 10px;font-size:.68rem}
+    .nutrition-tile-tag,.nutrition-tile-cta{padding-left:10px;padding-right:10px}
+    /* Product panel: fits under the browser bars, Back always visible */
+    .shop-sheet-panel{max-height:86dvh;max-height:86vh}
+    @supports(height:1dvh){.shop-sheet-panel{max-height:86dvh}}
+    .shop-sheet .shop-card-image{height:min(40vh,340px)}
+    .shop-sheet .shop-card-zoom,.shop-sheet .shop-card-zoom img{height:min(40vh,340px)}
+}
+@media(min-width:761px){
+    #shop .shop-grid.goods-track,#shop .nutrition-list.goods-track{max-width:900px;margin-left:auto;margin-right:auto}
+    #shop .nutrition-catalog-link,#shop .amway-showcase-disclaimer{display:block;max-width:900px;margin-left:auto;margin-right:auto}
+}
