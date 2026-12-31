@@ -1551,9 +1551,10 @@ html{
 }
 
 .pillar-item{
-    flex:1;
+    flex:1 1 0;
+    min-width:0;
     max-width:300px;
-    padding:0 36px;
+    padding:0 clamp(16px,2.6vw,36px);
 }
 
 .pillar-item + .pillar-item{
@@ -1562,7 +1563,7 @@ html{
 
 .pillar-item h3{
     font-family:var(--heading-font);
-    font-size:2.75rem;
+    font-size:clamp(1.8rem,3vw,2.75rem);
     line-height:1;
     color:#fff;
     letter-spacing:.01em;
@@ -1607,7 +1608,7 @@ html{
         border-bottom:1px solid rgba(212,175,55,.25);
     }
     .pillar-item h3{
-        font-size:1.65rem;
+        font-size:clamp(1.25rem,6vw,1.65rem);
         margin-bottom:10px;
     }
     .pillar-item p{
@@ -6180,6 +6181,21 @@ MOBILE
     }
     #training .left-arrow { left: 6px; }
     #training .right-arrow { right: 6px; }
+}
+
+/* Between phone and wide desktop the outside arrows would hang past the
+   screen edge, so keep them inside the carousel. */
+@media (max-width: 1040px) {
+    #training .left-arrow { left: 6px; }
+    #training .right-arrow { right: 6px; }
+}
+
+/* Small phones: tighter media carousel controls so they fit the screen */
+@media (max-width: 400px) {
+    .media-controls { gap: 10px; padding: 12px 8px; }
+    .media-arrow { width: 36px; height: 36px; flex: 0 0 auto; }
+    .media-dots { gap: 6px; min-width: 0; flex-wrap: wrap; justify-content: center; }
+    .media-dot { width: 16px; }
 }
 
 
